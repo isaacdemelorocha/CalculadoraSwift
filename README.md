@@ -1,50 +1,46 @@
-🚀 PrecisionCalc: The $100M Experience
-PrecisionCalc é uma calculadora iOS de alta fidelidade desenvolvida em Swift e SwiftUI, projetada com foco em precisão matemática, estética minimalista e experiência de usuário premium.
+# 📱 PrecisionCalc • Experiência iOS Premium
 
-🎯 Objetivo do Projeto
-Este projeto foi construído para demonstrar o domínio de conceitos avançados de desenvolvimento mobile, indo além da lógica básica e focando em Micro-interações, Arquitetura Limpa e Haptic Feedback.
+[![Swift Version](https://img.shields.io/badge/Swift-5.10-orange.svg)](https://swift.org)
+[![Platform](https://img.shields.io/badge/Platform-iOS%2017%2B-blue.svg)](https://apple.com/ios)
+[![Architecture](https://img.shields.io/badge/Architecture-MVVM-green.svg)](https://en.wikipedia.org/wiki/Model–view–viewmodel)
 
-✨ Funcionalidades Premium
-Visor de Duas Camadas: Acompanhamento da expressão matemática em tempo real com destaque para operadores.
+A **PrecisionCalc** é uma calculadora de alta fidelidade desenvolvida para o ecossistema iOS. Indo muito além da aritmética básica, este projeto foca em **UI/UX premium**, **precisão tátil (Haptics)** e **padrões de arquitetura limpa**. Foi construído para demonstrar habilidades de engenharia de software móvel de nível profissional.
 
-Precision Engine: Lógica de cálculo robusta com tratamento de exceções (ex: divisão por zero amigável).
 
-Design Minimalista: Interface simétrica baseada no grid 4x5 com geometria continuous squircle.
 
-Haptic Feedback: Respostas táteis diferenciadas para cliques e operações, simulando hardware real.
+## 💎 A Experiência de "100 Milhões de Dólares" (Funcionalidades)
 
-Acessibilidade: Escalonamento dinâmico de fontes para resultados extensos e suporte nativo a Dark Mode.
+- **Visor Inteligente de Dupla Camada:** Exibe a expressão matemática em tempo real (histórico) com operadores destacados e o resultado principal simultaneamente.
+- **Motion Design Avançado:** Transições numéricas suaves utilizando `.contentTransition(.numericText)` e animações baseadas em mola (*spring animations*) para atualizações de expressão.
+- **Integração com Haptic Engine:** Implementação personalizada de `UIImpactFeedback` para simular a sensação tátil de hardwares físicos de luxo.
+- **Design de Grade Simétrica:** Uma grade 4x5 perfeitamente equilibrada usando `LazyVGrid` e geometria "squircle" contínua (marca registrada da Apple).
+- **UX Writing e Lógica:** Tratamento de erros amigável (ex: "Indefinido" em vez de "Erro") e gerenciamento inteligente de decimais.
 
-🛠 Tecnologias e Melhores Práticas
-Seguindo os requisitos de alto nível do mercado:
+## 🏗️ Arquitetura Técnica e Boas Práticas
 
-Linguagem: Swift 5.10+
+Este projeto implementa as responsabilidades padrão da indústria para Engenheiros iOS:
 
-Interface: SwiftUI (Paradigma Declarativo)
+* **UI Declarativa:** 100% construído com **SwiftUI**.
+* **Separação de Responsabilidades:** Lógica encapsulada para facilitar **Testes Unitários**.
+* **Acessibilidade:** Suporte a **Dynamic Type** (fontes escaláveis) e **Modo Escuro** nativo.
+* **Precisão Matemática:** Uso de `NumberFormatter` para manipulação de decimais localizados e precisão científica.
+* **Feedback Tátil:** Uso estratégico de geradores de feedback do `UIKit` dentro de um fluxo SwiftUI.
 
-Arquitetura: MVVM (Model-View-ViewModel) para separação de responsabilidades.
 
-UX/UI: Uso de UIImpactFeedbackGenerator, contentTransition para animações numéricas e Leis de Gestalt para agrupamento de botões.
 
-Performance: Código otimizado para redução de crashes e alta observabilidade.
+## 🚀 Como Começar
 
-📦 Como rodar o projeto
-Certifique-se de ter o Xcode 15+ instalado.
+1.  **Requisitos:** Xcode 15.0+ e iOS 17.0+.
+2.  **Clonar:**
+    ```bash
+    git clone [https://github.com/seu-usuario/PrecisionCalc.git](https://github.com/seu-usuario/PrecisionCalc.git)
+    ```
+3.  **Executar:** Abra o arquivo `PrjCalculadora.xcodeproj` e pressione `Cmd + R`.
 
-Clone o repositório:
+## 🗺️ Roadmap & Melhoria Contínua
 
-Bash
-
-git clone https://github.com/seu-usuario/PrjCalculadora.git
-Abra o arquivo PrjCalculadora.xcodeproj.
-
-Selecione um simulador (iPhone 15 ou superior) e pressione Cmd + R.
-
-📈 Evolução (Roadmap)
-[ ] Implementar Unit Tests para a ViewModel.
-
-[ ] Adicionar Modo Científico em modo Landscape.
-
-[ ] Suporte a Modularização para componentes de UI.
-
-[ ] Integração com Firebase Crashlytics para observabilidade.
+Seguindo o objetivo de evolução profissional:
+- [ ] **Testes Unitários:** Implementar suíte de XCTest para o motor de cálculo.
+- [ ] **Modularização:** Mover os componentes de UI para um Swift Package local.
+- [ ] **Observabilidade:** Integrar Crashlytics/Sentry para monitoramento de erros.
+- [ ] **Modo Paisagem:** Layout de calculadora científica para orientação horizontal.
