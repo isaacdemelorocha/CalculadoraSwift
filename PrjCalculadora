@@ -1,0 +1,188 @@
+import SwiftUI
+import UIKit
+
+struct ContentView: View {
+    // MARK: - Estados
+    @State private var display = "0"
+    @State private var expressao = ""
+    @State private var acumulador: Double? = nil
+    @State private var operacaoPendente: String? = nil
+    @State private var digitandoNovoNumero = false
+    
+    private let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
+    private let colunas = Array(repeating: GridItem(.flexible(), spacing: 12), count: 4)
+
+    private let botoes = [
+        "AC", "+/-", "%", "÷",
+        "7", "8", "9", "×",
+        "4", "5", "6", "-",
+        "1", "2", "3", "+",
+        "C", "0", ".", "="
+    ]
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Spacer()
+            
+            // MARK: - Visor Avançado
+            VStack(alignment: .trailing, spacing: 8) {
+                // Expressão com Animação de Opacidade e Deslize
+                HStack(spacing: 4) {
+                    Text(expressao)
+                        .font(.system(size: 24, weight: .medium, design: .rounded))
+                        .foregroundColor(.orange) // Cor de destaque para a conta
+                        .opacity(expressao.isEmpty ? 0 : 1)
+                        .offset(y: expressao.isEmpty ? 10 : 0)
+                        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: expressao)
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                
+                // Número Principal
+                Text(display)
+                    .font(.system(size: 90, weight: .thin, design: .rounded))
+                    .minimumScaleFactor(0.2)
+                    .lineLimit(1)
+                    .foregroundColor(.primary)
+                    // Faz os números trocarem com um efeito de "rolagem" suave
+                    .contentTransition(.numericText(value: Double(display.replacingOccurrences(of: ",", with: ".")) ?? 0))
+                    .animation(.snappy, value: display)
+            }
+            .padding(.horizontal, 28)
+
+            // MARK: - Grade de Botões
+            LazyVGrid(columns: colunas, spacing: 12) {
+                ForEach(botoes, id: \.self) { rotulo in
+                    Button(action: {
+                        withAnimation(.easeInOut(duration: 0.1)) {
+                            botaoPressionado(rotulo)
+                        }
+                    }) {
+                        Text(rotulo)
+                            .font(.system(size: 28, weight: .medium, design: .rounded))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .aspectRatio(1.0, contentMode: .fill)
+                            .background(corDoBotao(rotulo))
+                            .foregroundColor(corDoTexto(rotulo))
+                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(
+                                // Efeito de brilho sutil ao redor dos operadores
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(Color.orange.opacity(operacaoPendente == rotulo ? 0.5 : 0), lineWidth: 2)
+                            )
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 40)
+        }
+        .background(Color(UIColor.systemBackground).ignoresSafeArea())
+    }
+
+    // MARK: - Lógica com Tratamento de Expressão
+    func botaoPressionado(_ rotulo: String) {
+        impactFeedback.impactOccurred()
+        
+        if let _ = Int(rotulo) {
+            recebeNumero(rotulo)
+        } else {
+            switch rotulo {
+            case ".": addDecimal()
+            case "AC", "C": limpar()
+            case "+", "-", "×", "÷": definirOperacao(rotulo)
+            case "=": executarCalculo()
+            case "+/-": inverterSinal()
+            case "%": aplicarPorcentagem()
+            default: break
+            }
+        }
+    }
+
+    func recebeNumero(_ numero: String) {
+        if digitandoNovoNumero || display == "0" {
+            display = numero
+            digitandoNovoNumero = false
+        } else if display.count < 10 {
+            display += numero
+        }
+    }
+
+    func limpar() {
+        display = "0"
+        expressao = ""
+        acumulador = nil
+        operacaoPendente = nil
+        digitandoNovoNumero = false
+    }
+
+    func definirOperacao(_ op: String) {
+        if let valorAtual = Double(display) {
+            // Se já houver uma operação em curso, calcula antes de mudar
+            if operacaoPendente != nil && !digitandoNovoNumero {
+                executarCalculo()
+            }
+            acumulador = Double(display)
+            operacaoPendente = op
+            expressao = "\(formatarResultado(acumulador!)) \(op)"
+            digitandoNovoNumero = true
+        }
+    }
+
+    func executarCalculo() {
+        guard let op = operacaoPendente, let antigo = acumulador, let novo = Double(display) else { return }
+        
+        var resultado: Double = 0
+        switch op {
+            case "+": resultado = antigo + novo
+            case "-": resultado = antigo - novo
+            case "×": resultado = antigo * novo
+            case "÷": resultado = novo != 0 ? antigo / novo : 0
+            default: break
+        }
+        
+        // UX Writer: Formatação elegante da expressão final
+        expressao = "\(formatarResultado(antigo)) \(op) \(formatarResultado(novo)) ="
+        display = formatarResultado(resultado)
+        
+        acumulador = resultado
+        operacaoPendente = nil
+        digitandoNovoNumero = true
+    }
+
+    func addDecimal() {
+        if !display.contains(".") { display += "." }
+    }
+
+    func inverterSinal() {
+        if let valor = Double(display) { display = formatarResultado(valor * -1) }
+    }
+
+    func aplicarPorcentagem() {
+        if let valor = Double(display) {
+            display = formatarResultado(valor / 100)
+            digitandoNovoNumero = true
+        }
+    }
+
+    func formatarResultado(_ n: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.maximumFractionDigits = 8
+        formatter.numberStyle = .decimal
+        formatter.groupingSeparator = ""
+        return formatter.string(from: NSNumber(value: n)) ?? "0"
+    }
+
+    // MARK: - Design System
+    func corDoBotao(_ rotulo: String) -> Color {
+        if ["÷", "×", "-", "+", "="].contains(rotulo) { return .orange }
+        if ["AC", "+/-", "%", "C"].contains(rotulo) { return Color(UIColor.secondarySystemBackground) }
+        return Color(UIColor.tertiarySystemBackground)
+    }
+
+    func corDoTexto(_ rotulo: String) -> Color {
+        ["÷", "×", "-", "+", "="].contains(rotulo) ? .white : .primary
+    }
+}
+
+#Preview {
+    ContentView()
+}
